@@ -1,3 +1,5 @@
+// src/screens/Auth/RegisterScreen.tsx
+
 import React, { useState } from "react";
 import {
   View,
@@ -6,82 +8,77 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from "react-native";
-
-//phone
-//const API_URL = "http://192.168.1.210:5000"; 
-
-//virtual
-const API_URL = "http://10.0.2.2:5000";
-
-// ⚠️ Android Emulator dùng 10.0.2.2 thay cho localhost
-// Nếu bạn dùng device thật → đổi thành IPv4 của laptop: 192.168.x.x
+import api from "../../api/client"; // 👈 Import api client có retry tự động
 
 const RegisterScreen = ({ navigation }: any) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false); // Tránh bấm liên tục
 
   const handleRegister = async () => {
-    if (!fullName || !email || !password) {
+    if (!fullName.trim() || !email.trim() || !password) {
       Alert.alert("Lỗi", "Vui lòng nhập đầy đủ thông tin");
       return;
     }
 
+    if (loading) return;
+    setLoading(true);
+
     try {
-      const res = await fetch(`${API_URL}/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          full_name: fullName,
-          email,
-          password,
-          role: "TEACHER",
-        }),
+      console.log("🚀 Gửi request đăng ký...");
+
+      const response = await api.post("/auth/register", {
+        full_name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        role: "TEACHER", // Bạn có thể làm động sau nếu cần chọn role
       });
 
-      console.log("Register status:", res.status);
+      console.log("✅ Đăng ký thành công:", response.data);
 
-      let data: any = null;
-      try {
-        const text = await res.text();
-        console.log("Raw response:", text);
-        data = text ? JSON.parse(text) : null;
-      } catch (e) {
-        console.log("JSON parse error:", e);
+      Alert.alert("Thành công", "Tạo tài khoản thành công!", [
+        { text: "OK", onPress: () => navigation.navigate("Login") },
+      ]);
+    } catch (error: any) {
+      console.log("❌ Đăng ký thất bại:", error.message);
+
+      let message = "Đăng ký thất bại. Vui lòng thử lại.";
+
+      if (error.response) {
+        // Lỗi từ server (400, 409, v.v.)
+        const serverMsg = error.response.data?.message;
+        message = serverMsg || `Lỗi ${error.response.status}`;
+      } else if (error.message.includes("Network Error") || error.code === "ECONNABORTED") {
+        // Lỗi mạng → nhờ retry trong client.ts đã xử lý phần lớn
+        message = "Không kết nối được đến server. Đang thử lại tự động...";
       }
 
-      if (!res.ok) {
-        Alert.alert("Đăng ký thất bại", data?.message || `Lỗi ${res.status}`);
-        return;
-      }
-
-      Alert.alert("Thành công", "Tạo tài khoản thành công");
-      navigation.navigate("Login");
-    } catch (error) {
-      Alert.alert("Lỗi kết nối", "Không thể kết nối tới server");
-      console.log("Register error (catch):", error);
+      Alert.alert("Đăng ký thất bại", message);
+    } finally {
+      setLoading(false);
     }
   };
 
-
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Đăng ký</Text>
+      <Text style={styles.title}>Đăng ký tài khoản</Text>
 
       <TextInput
         placeholder="Họ và tên"
         style={styles.input}
         value={fullName}
         onChangeText={setFullName}
+        autoCapitalize="words"
       />
 
       <TextInput
         placeholder="Email"
         style={styles.input}
         keyboardType="email-address"
+        autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
       />
@@ -94,8 +91,16 @@ const RegisterScreen = ({ navigation }: any) => {
         onChangeText={setPassword}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Tạo tài khoản</Text>
+      <TouchableOpacity
+        style={[styles.button, loading && styles.buttonDisabled]}
+        onPress={handleRegister}
+        disabled={loading}
+      >
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Tạo tài khoản</Text>
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => navigation.navigate("Login")}>
@@ -108,28 +113,49 @@ const RegisterScreen = ({ navigation }: any) => {
 export default RegisterScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: "center" },
+  container: {
+    flex: 1,
+    padding: 24,
+    justifyContent: "center",
+    backgroundColor: "#fff",
+  },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: "700",
-    marginBottom: 24,
+    marginBottom: 32,
     textAlign: "center",
+    color: "#333",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginBottom: 12,
+    borderColor: "#ddd",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginBottom: 16,
+    backgroundColor: "#f9f9f9",
+    fontSize: 16,
   },
   button: {
     backgroundColor: "#00C9A7",
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingVertical: 16,
+    borderRadius: 12,
     marginTop: 8,
-    marginBottom: 12,
+    marginBottom: 20,
   },
-  buttonText: { textAlign: "center", color: "#fff", fontWeight: "600" },
-  linkText: { textAlign: "center", color: "#007AFF" },
+  buttonDisabled: {
+    backgroundColor: "#99e6d8",
+  },
+  buttonText: {
+    textAlign: "center",
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 17,
+  },
+  linkText: {
+    textAlign: "center",
+    color: "#007AFF",
+    fontSize: 16,
+    fontWeight: "500",
+  },
 });

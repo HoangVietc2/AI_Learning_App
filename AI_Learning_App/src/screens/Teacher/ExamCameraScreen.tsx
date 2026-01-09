@@ -1,179 +1,198 @@
-// src/screens/Teacher/ExamCameraScreen.tsx
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import {
   Camera,
   useCameraDevice,
   useCameraPermission,
+  PhotoFile,
 } from "react-native-vision-camera";
+import api from "../../api/client";
+
+/* ===== CONFIG Ô VUÔNG MARK ===== */
+const BOX_SIZE = 55;
+const BORDER = 4;
+/* ================================= */
 
 const ExamCameraScreen: React.FC = () => {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const params = route.params || {};
+
+  const assignmentId = params.assignmentId;
+  const examTitle = params.examTitle;
+  const examCodeId = params.examCodeId;
 
   const { hasPermission, requestPermission } = useCameraPermission();
-  // 👇 Lấy trực tiếp camera sau
   const device = useCameraDevice("back");
+  const camera = useRef<Camera>(null);
+
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
-    const ask = async () => {
-      if (!hasPermission) {
-        await requestPermission();
-      }
-    };
-    ask();
-  }, [hasPermission, requestPermission]);
+    if (!hasPermission) requestPermission();
+  }, [hasPermission]);
 
-  // Chưa có quyền hoặc chưa load xong device
   if (!hasPermission || !device) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>
-          Đang chuẩn bị camera, vui lòng chờ...
-        </Text>
+        <ActivityIndicator size="large" color="#fff" />
+        <Text style={styles.loadingText}>Đang chuẩn bị camera...</Text>
       </SafeAreaView>
     );
   }
 
+  const takePhoto = async () => {
+    if (!camera.current || isProcessing) return;
+    setIsProcessing(true);
+
+    try {
+      const photo: PhotoFile = await camera.current.takePhoto({ flash: "off" });
+
+      const formData = new FormData();
+      formData.append("photo", {
+        uri: `file://${photo.path}`,
+        type: "image/jpeg",
+        name: "exam_photo.jpg",
+      
+      } as any);
+
+      if (assignmentId) formData.append("assignment_id", assignmentId.toString());
+      if (examCodeId) formData.append("exam_code_id", examCodeId.toString());
+
+      const response = await api.post("/detect-answers", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      if (response.data.success) {
+        console.log(response.data);
+        navigation.navigate("GradingResult", {
+        score: response.data.score,
+        total: response.data.total,
+        percentage: response.data.percentage,
+        answers: response.data.answers,
+        resultImage: `http://172.26.0.231:5000${response.data.result_image_url}`,
+        warpedImage: `http://172.26.0.231:5000${response.data.warped_image_url}`,
+        examTitle,
+        });
+      } else {
+        Alert.alert("Thông báo", response.data.message);
+      }
+    } catch (err: any) {
+      Alert.alert("Lỗi", err.message || "Không thể xử lý ảnh");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.root}>
-      {/* Header */}
+      {/* HEADER */}
       <View style={styles.header}>
-        {/* <View style={styles.headerTopRow}>
-          <Text style={styles.headerSmallText}>16:20</Text>
-          <Text style={styles.headerSmallText}>•</Text>
-        </View> */}
-
-        <View style={styles.headerBottomRow}>
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backText}>‹</Text>
-          </TouchableOpacity>
-
-          <Text style={styles.headerTitle}>Đáp án</Text>
-
-          <View style={styles.backBtn} />
-        </View>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={styles.backText}>‹</Text>
+        </TouchableOpacity>
+        <Text style={styles.title}>Quét phiếu đáp án</Text>
+        <View style={{ width: 40 }} />
       </View>
 
-      {/* Camera */}
-      <View style={styles.cameraWrapper}>
-        <Camera
-          style={StyleSheet.absoluteFill}
-          device={device}
-          isActive={true}
-        />
+      {/* CAMERA */}
+      <Camera
+        ref={camera}
+        style={StyleSheet.absoluteFill}
+        device={device}
+        isActive
+        photo
+      />
 
-        {/* 4 ô vuông xanh */}
-        <View style={[styles.cornerBox, styles.topLeft]} />
-        <View style={[styles.cornerBox, styles.topRight]} />
-        <View style={[styles.cornerBox, styles.bottomLeft]} />
-        <View style={[styles.cornerBox, styles.bottomRight]} />
+      {/* 4 Ô MARK */}
+      <View style={[styles.square, styles.topLeft]} />
+      <View style={[styles.square, styles.topRight]} />
+      <View style={[styles.square, styles.bottomLeft]} />
+      <View style={[styles.square, styles.bottomRight]} />
 
-        {/* <View style={styles.centerTextWrapper}>
-          <Text style={styles.centerText}>Đưa phiếu vào trong khung</Text>
-        </View> */}
+      {/* NÚT CHỤP */}
+      <View style={styles.captureContainer}>
+        <TouchableOpacity
+          onPress={takePhoto}
+          disabled={isProcessing}
+          style={[styles.captureButton, isProcessing && { opacity: 0.5 }]}
+        >
+          {isProcessing ? (
+            <ActivityIndicator size={36} color="#fff" />
+          ) : (
+            <View style={styles.captureInner} />
+          )}
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 };
 
-export default ExamCameraScreen;
-
-const BOX_SIZE = 70;
-
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "black",
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "black",
-  },
-  loadingText: {
-    color: "white",
-  },
+  root: { flex: 1, backgroundColor: "black" },
+  loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  loadingText: { color: "white", marginTop: 16 },
+
   header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
     backgroundColor: "#4F46E5",
+    paddingTop: 40,
     paddingHorizontal: 16,
-    paddingTop: 8,
     paddingBottom: 12,
-  },
-  headerTopRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-  headerSmallText: {
-    fontSize: 10,
-    color: "white",
-  },
-  headerBottomRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  backBtn: {
-    width: 32,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    fontSize: 24,
-    color: "white",
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "white",
-  },
-  cameraWrapper: {
-    flex: 1,
-    backgroundColor: "black",
-  },
-  cornerBox: {
+  backText: { fontSize: 32, color: "white" },
+  title: { fontSize: 18, fontWeight: "600", color: "white" },
+
+  square: {
     position: "absolute",
     width: BOX_SIZE,
     height: BOX_SIZE,
-    borderWidth: 4,
+    borderWidth: BORDER,
     borderColor: "#22c55e",
   },
-  topLeft: {
-    top: 24,
-    left: 24,
-  },
-  topRight: {
-    top: 24,
-    right: 24,
-  },
-  bottomLeft: {
-    bottom: 24,
-    left: 24,
-  },
-  bottomRight: {
-    bottom: 24,
-    right: 24,
-  },
-  centerTextWrapper: {
+  topLeft: { top: 95, left: 0 },
+  topRight: { top: 95, right: 0 },
+  bottomLeft: { bottom: 130, left: 0 },
+  bottomRight: { bottom: 130, right: 0 },
+
+  captureContainer: {
     position: "absolute",
-    bottom: 32,
+    bottom: 40,
     left: 0,
     right: 0,
     alignItems: "center",
   },
-  centerText: {
-    color: "white",
+  captureButton: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 6,
+    borderColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  captureInner: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: "#fff",
   },
 });
+
+export default ExamCameraScreen;

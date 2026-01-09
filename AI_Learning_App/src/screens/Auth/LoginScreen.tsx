@@ -1,4 +1,5 @@
 // src/screens/Auth/LoginScreen.tsx
+
 import React, { useState } from "react";
 import {
   View,
@@ -7,61 +8,75 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import api from "../../api/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-//phone
-// const API_URL = "http://192.168.1.210:5000"; 
+const LoginScreen = () => {
+  const navigation = useNavigation<any>();
 
-//virtual
-const API_URL = "http://10.0.2.2:5000";
-
-const LoginScreen = ({ navigation }: any) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert("Lỗi", "Vui lòng nhập email và mật khẩu");
+    if (!email.trim() || !password.trim()) {
+      Alert.alert("Lỗi", "Vui lòng nhập đầy đủ email và mật khẩu");
       return;
     }
 
+    if (loading) return;
+    setLoading(true);
+
     try {
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
+      const response = await api.post("/auth/login", {
+        email: email.trim().toLowerCase(),
+        password,
       });
 
-      const data = await res.json();
+      const { access_token, user } = response.data;
 
-      if (!res.ok) {
-        Alert.alert("Đăng nhập thất bại", data.message || "Sai email hoặc mật khẩu");
-        return;
+      // Lưu thông tin đăng nhập
+      await Promise.all([
+        AsyncStorage.setItem("token", access_token),
+        AsyncStorage.setItem("role", user.role),
+        AsyncStorage.setItem("user", JSON.stringify(user)),
+      ]);
+
+      // Lấy root navigator để reset toàn bộ stack
+      const rootNav = navigation.getParent() || navigation;
+
+      let targetScreen = "Auth"; // fallback
+
+      if (user.role === "ADMIN") {
+        targetScreen = "Admin";         // ← Màn hình ADMIN
+      } else if (user.role === "TEACHER") {
+        targetScreen = "Teacher";
+      } else if (user.role === "STUDENT") {
+        targetScreen = "Student";
       }
 
-      await AsyncStorage.setItem("token", data.access_token);
-      await AsyncStorage.setItem("user", JSON.stringify(data.user));
-
-      // 👉 dùng navigation của RootNavigator
-      const rootNav = navigation.getParent();
-
-      if (data.user.role === "TEACHER") {
-        rootNav?.reset({
-          index: 0,
-          routes: [{ name: "Teacher" }],
-        });
-      } else {
-        rootNav?.reset({
-          index: 0,
-          routes: [{ name: "Student" }],
-        });
-      }
-    } catch (error) {
+      // Reset navigation về màn hình chính theo role
+      rootNav.reset({
+        index: 0,
+        routes: [{ name: targetScreen }],
+      });
+    } catch (error: any) {
       console.log("Login error:", error);
-      Alert.alert("Lỗi", "Không thể kết nối tới server");
+
+      let message = "Đăng nhập thất bại. Vui lòng thử lại.";
+
+      if (error.response) {
+        message = error.response.data?.message || message;
+      } else if (error.message?.includes("Network")) {
+        message = "Không kết nối được đến server. Kiểm tra mạng!";
+      }
+
+      Alert.alert("Đăng nhập thất bại", message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -70,58 +85,91 @@ const LoginScreen = ({ navigation }: any) => {
       <Text style={styles.title}>Đăng nhập</Text>
 
       <TextInput
-        placeholder="Email"
         style={styles.input}
+        placeholder="Email"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={!loading}
       />
 
       <TextInput
-        placeholder="Mật khẩu"
         style={styles.input}
-        secureTextEntry
+        placeholder="Mật khẩu"
         value={password}
         onChangeText={setPassword}
+        secureTextEntry
+        editable={!loading}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Đăng nhập</Text>
+      <TouchableOpacity
+        style={[styles.button, loading && styles.buttonDisabled]}
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Đăng nhập</Text>
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-        <Text className="text-center text-blue-500">
-          Chưa có tài khoản? Đăng ký
+        <Text style={styles.linkText}>
+          Chưa có tài khoản? <Text style={{ fontWeight: "600" }}>Đăng ký ngay</Text>
         </Text>
       </TouchableOpacity>
     </View>
   );
 };
 
-export default LoginScreen;
-
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: "center" },
+  container: {
+    flex: 1,
+    padding: 24,
+    justifyContent: "center",
+    backgroundColor: "#fff",
+  },
   title: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 24,
+    fontSize: 32,
+    fontWeight: "bold",
     textAlign: "center",
+    marginBottom: 40,
+    color: "#1e293b",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginBottom: 12,
+    borderColor: "#e2e8f0",
+    backgroundColor: "#f8fafc",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderRadius: 16,
+    marginBottom: 16,
+    fontSize: 16,
   },
   button: {
-    backgroundColor: "#00C9A7",
-    paddingVertical: 12,
-    borderRadius: 8,
-    marginTop: 8,
-    marginBottom: 12,
+    backgroundColor: "#4f46e5",
+    paddingVertical: 18,
+    borderRadius: 16,
+    marginTop: 12,
+    alignItems: "center",
   },
-  buttonText: { textAlign: "center", color: "#fff", fontWeight: "600" },
+  buttonDisabled: {
+    backgroundColor: "#a5b4fc",
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  linkText: {
+    textAlign: "center",
+    marginTop: 24,
+    fontSize: 16,
+    color: "#64748b",
+  },
 });
+
+export default LoginScreen;

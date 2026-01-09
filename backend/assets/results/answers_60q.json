@@ -1,0 +1,302 @@
+{
+  "Q01": {
+    "answer": "C",
+    "confidence": 0.813,
+    "method": "YOLO"
+  },
+  "Q02": {
+    "answer": "C",
+    "confidence": 0.893,
+    "method": "YOLO"
+  },
+  "Q03": {
+    "answer": "C",
+    "confidence": 0.845,
+    "method": "YOLO"
+  },
+  "Q04": {
+    "answer": "C",
+    "confidence": 0.875,
+    "method": "YOLO"
+  },
+  "Q05": {
+    "answer": "C",
+    "confidence": 0.848,
+    "method": "YOLO"
+  },
+  "Q06": {
+    "answer": "C",
+    "confidence": 0.856,
+    "method": "YOLO"
+  },
+  "Q07": {
+    "answer": "C",
+    "confidence": 0.819,
+    "method": "YOLO"
+  },
+  "Q08": {
+    "answer": "C",
+    "confidence": 0.872,
+    "method": "YOLO"
+  },
+  "Q09": {
+    "answer": "C",
+    "confidence": 0.85,
+    "method": "YOLO"
+  },
+  "Q10": {
+    "answer": "C",
+    "confidence": 0.786,
+    "method": "YOLO"
+  },
+  "Q11": {
+    "answer": "C",
+    "confidence": 0.869,
+    "method": "YOLO"
+  },
+  "Q12": {
+    "answer": "C",
+    "confidence": 0.79,
+    "method": "YOLO"
+  },
+  "Q13": {
+    "answer": "C",
+    "confidence": 0.653,
+    "method": "YOLO"
+  },
+  "Q14": {
+    "answer": null,
+    "confidence": 0.054,
+    "method": "none"
+  },
+  "Q15": {
+    "answer": "C",
+    "confidence": 0.689,
+    "method": "YOLO"
+  },
+  "Q16": {
+    "answer": "C",
+    "confidence": 0.803,
+    "method": "YOLO"
+  },
+  "Q17": {
+    "answer": "C",
+    "confidence": 0.862,
+    "method": "YOLO"
+  },
+  "Q18": {
+    "answer": "C",
+    "confidence": 0.711,
+    "method": "YOLO"
+  },
+  "Q19": {
+    "answer": "C",
+    "confidence": 0.866,
+    "method": "YOLO"
+  },
+  "Q20": {
+    "answer": "C",
+    "confidence": 0.82,
+    "method": "YOLO"
+  },
+  "Q21": {
+    "answer": "C",
+    "confidence": 0.861,
+    "method": "YOLO"
+  },
+  "Q22": {
+    "answer": "C",
+    "confidence": 0.852,
+    "method": "YOLO"
+  },
+  "Q23": {
+    "answer": "C",
+    "confidence": 0.751,
+    "method": "YOLO"
+  },
+  "Q24": {
+    "answer": "C",
+    "confidence": 0.912,
+    "method": "YOLO"
+  },
+  "Q25": {
+    "answer": "C",
+    "confidence": 0.648,
+    "method": "YOLO"
+  },
+  "Q26": {
+    "answer": "C",
+    "confidence": 0.922,
+    "method": "YOLO"
+  },
+  "Q27": {
+    "answer": "C",
+    "confidence": 0.901,
+    "method": "YOLO"
+  },
+  "Q28": {
+    "answer": "C",
+    "confidence": 0.863,
+    "method": "YOLO"
+  },
+  "Q29": {
+    "answer": null,
+    "confidence": 0.16,
+    "method": "none"
+  },
+  "Q30": {
+    "answer": null,
+    "confidence": 0.269,
+    "method": "none"
+  },
+  "Q31": {
+    "answer": "C",
+    "confidence": 0.843,
+    "method": "YOLO"
+  },
+  "Q32": {
+    "answer": "C",
+    "confidence": 0.844,
+    "method": "YOLO"
+  },
+  "Q33": {
+    "answer": "C",
+    "confidence": 0.884,
+    "method": "YOLO"
+  },
+  "Q34": {
+    "answer": "C",
+    "confidence": 0.77,
+    "method": "YOLO"
+  },
+  "Q35": {
+    "answer": "C",
+    "confidence": 0.828,
+    "method": "YOLO"
+  },
+  "Q36": {
+    "answer": "C",
+    "confidence": 0.814,
+    "method": "YOLO"
+  },
+  "Q37": {
+    "answer": "C",
+    "confidence": 0.87,
+    "method": "YOLO"
+  },
+  "Q38": {
+    "answer": "C",
+    "confidence": 0.816,
+    "method": "YOLO"
+  },
+  "Q39": {
+    "answer": "C",
+    "confidence": 0.849,
+    "method": "YOLO"
+  },
+  "Q40": {
+    "answer": null,
+    "confidence": 0.523,
+    "method": "none"
+  },
+  "Q41": {
+    "answer": "C",
+    "confidence": 0.775,
+    "method": "YOLO"
+  },
+  "Q42": {
+    "answer": "C",
+    "confidence": 0.768,
+    "method": "YOLO"
+  },
+  "Q43": {
+    "answer": "C",
+    "confidence": 0.794,
+    "method": "YOLO"
+  },
+  "Q44": {
+    "answer": "C",
+    "confidence": 0.803,
+    "method": "YOLO"
+  },
+  "Q45": {
+    "answer": null,
+    "confidence": 0.547,
+    "method": "none"
+  },
+  "Q46": {
+    "answer": "C",
+    "confidence": 0.754,
+    "method": "YOLO"
+  },
+  "Q47": {
+    "answer": "C",
+    "confidence": 0.707,
+    "method": "YOLO"
+  },
+  "Q48": {
+    "answer": "C",
+    "confidence": 0.89,
+    "method": "YOLO"
+  },
+  "Q49": {
+    "answer": "C",
+    "confidence": 0.811,
+    "method": "YOLO"
+  },
+  "Q50": {
+    "answer": "C",
+    "confidence": 0.87,
+    "method": "YOLO"
+  },
+  "Q51": {
+    "answer": null,
+    "confidence": 0.356,
+    "method": "none"
+  },
+  "Q52": {
+    "answer": "C",
+    "confidence": 0.792,
+    "method": "YOLO"
+  },
+  "Q53": {
+    "answer": "C",
+    "confidence": 0.877,
+    "method": "YOLO"
+  },
+  "Q54": {
+    "answer": "C",
+    "confidence": 0.695,
+    "method": "YOLO"
+  },
+  "Q55": {
+    "answer": null,
+    "confidence": 0.586,
+    "method": "none"
+  },
+  "Q56": {
+    "answer": "C",
+    "confidence": 0.872,
+    "method": "YOLO"
+  },
+  "Q57": {
+    "answer": "C",
+    "confidence": 0.771,
+    "method": "YOLO"
+  },
+  "Q58": {
+    "answer": "C",
+    "confidence": 0.762,
+    "method": "YOLO"
+  },
+  "Q59": {
+    "answer": null,
+    "confidence": 0.293,
+    "method": "none"
+  },
+  "Q60": {
+    "answer": null,
+    "confidence": 0.091,
+    "method": "none"
+  }
+}

@@ -19,13 +19,10 @@ const DateCard: React.FC<DateCardProps> = ({
   dateText,
   greeting,
   classLabel,
-  studentCode,
   birthday,
-  ageText,
   avatarLetter = "A",
   attendanceLabel = "Điểm danh",
   attendanceText = "Đã điểm danh",
-  classSize = "40/40",
 }) => {
   return (
     <>
@@ -68,14 +65,13 @@ const DateCard: React.FC<DateCardProps> = ({
               </View>
             </View>
 
-            <Text className="text-xs text-slate-500 mt-1">
+            {/* <Text className="text-xs text-slate-500 mt-1">
               Học sinh - {studentCode}
-            </Text>
+            </Text> */}
 
-            <View className="flex-row mt-0.5">
+            {/* <View className="flex-row mt-0.5">
               <Text className="text-xs text-slate-500 mr-2">{birthday}</Text>
-              <Text className="text-xs text-blue-500 underline">{ageText}</Text>
-            </View>
+            </View> */}
 
             {/* Điểm danh + sĩ số */}
             <View className="flex-row items-center justify-between mt-3">
@@ -95,9 +91,9 @@ const DateCard: React.FC<DateCardProps> = ({
 
               <View className="items-end">
                 <Text className="text-xs text-slate-400 mb-0.5">Sĩ số</Text>
-                <Text className="text-xs font-semibold text-slate-800">
+                {/* <Text className="text-xs font-semibold text-slate-800">
                   {classSize}
-                </Text>
+                </Text> */}
               </View>
 
             </View>

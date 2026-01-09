@@ -8,7 +8,7 @@ class Assignment(db.Model):
     id = db.Column(db.BigInteger, primary_key=True, autoincrement=True)
     class_id = db.Column(db.BigInteger, db.ForeignKey("classes.id"), nullable=False)
     teacher_id = db.Column(db.BigInteger, db.ForeignKey("users.id"), nullable=False)
-
+    subject_name = db.Column(db.String(100), nullable=True)
     title = db.Column(db.String(200), nullable=False)
     question_count = db.Column(db.Integer, nullable=False)
     max_score = db.Column(db.Integer, nullable=False)

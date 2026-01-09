@@ -5,3 +5,6 @@ python-dotenv==0.21.0
 mysql-connector-python==8.0.29
 SQLAlchemy==1.4.49   # hoặc bất kỳ bản 1.4.x ổn định
 Flask-JWT-Extended==4.6.0
+ultralytics
+opencv-python
+numpy

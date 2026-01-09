@@ -1,5 +1,4 @@
-// src/screens/Teacher/ExamCodeListScreen.tsx
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   SafeAreaView,
   View,
@@ -7,32 +6,80 @@ import {
   TouchableOpacity,
   FlatList,
   Pressable,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
-import { useNavigation, useFocusEffect } from "@react-navigation/native";
-import { getExams, ExamAnswer } from "../../store/examStore";
+import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
+import api from "../../api/client";
+
+type ExamCodeItem = {
+  id: number;
+  code: string;
+  created_at: string | null;
+};
 
 const ExamCodeListScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const [codes, setCodes] = useState<ExamAnswer[]>([]);
+  const route = useRoute<any>();
 
+  // Lấy params an toàn
+  const {
+    assignmentId,
+    examTitle = "Bài kiểm tra",
+    question_count = 0,
+  } = route.params ?? {};
+
+  const [codes, setCodes] = useState<ExamCodeItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // Fetch danh sách mã đề
+  const fetchCodes = useCallback(async () => {
+    if (!assignmentId) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.get(`/examcodes/assignment/${assignmentId}`);
+      setCodes(res.data ?? []);
+    } catch (error) {
+      Alert.alert("Lỗi", "Không tải được danh sách mã đề");
+    } finally {
+      setLoading(false);
+    }
+  }, [assignmentId]);
+
+  // Load lại mỗi khi focus màn hình
   useFocusEffect(
-    React.useCallback(() => {
-      setCodes([...getExams()]);
-    }, [])
+    useCallback(() => {
+      fetchCodes();
+    }, [fetchCodes])
   );
 
-  const renderItem = ({ item }: { item: ExamAnswer }) => (
+  // Render từng mã đề
+  const renderItem = ({ item }: { item: ExamCodeItem }) => (
     <Pressable
-      className="bg-white rounded-2xl px-4 py-3 mb-3 flex-row items-center justify-between"
+      className="bg-white rounded-2xl px-4 py-4 mb-3 flex-row items-center justify-between"
       onPress={() =>
         navigation.navigate("ExamAnswer", {
-          examId: item.id,
+          examCodeId: item.id,
+          assignmentId,
+          examTitle,
+          question_count,
         })
       }
     >
-      <View className="flex-row items-center">
-        <Text className="text-xl mr-3">🔑</Text>
-        <Text className="text-base text-slate-900">{item.code}</Text>
+      <View>
+        <Text className="text-lg font-semibold text-slate-900">
+          Mã đề {item.code}
+        </Text>
+        <Text className="text-sm text-slate-500 mt-1">
+          Tạo lúc:{" "}
+          {item.created_at
+            ? new Date(item.created_at).toLocaleString("vi-VN")
+            : "—"}
+        </Text>
       </View>
       <Text className="text-xl text-emerald-500">{">"}</Text>
     </Pressable>
@@ -41,50 +88,52 @@ const ExamCodeListScreen: React.FC = () => {
   return (
     <SafeAreaView className="flex-1 bg-slate-100">
       {/* Header */}
-      <View className="bg-indigo-600 pt-10 pb-3 px-4">
-        {/* <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-xs text-white">16:20</Text>
-          <Text className="text-xs text-white">•••</Text>
-        </View> */}
-
+      <View className="bg-indigo-600 pt-12 pb-5 px-6 shadow-md">
         <View className="flex-row items-center justify-between">
-          <TouchableOpacity
-            className="w-8 h-8 items-center justify-center"
-            onPress={() => navigation.goBack()}
-          >
-            <Text className="text-2xl text-white">‹</Text>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text className="text-3xl text-white font-light">‹</Text>
           </TouchableOpacity>
 
-          <Text className="text-base font-semibold text-white">Mã đề</Text>
+          <Text className="text-lg font-bold text-white flex-1 text-center mr-8">
+            Mã đề – {examTitle}
+          </Text>
 
           <TouchableOpacity
-            className="w-8 h-8 items-center justify-center"
             onPress={() =>
               navigation.navigate("ExamAnswer", {
-                examId: null,
+                assignmentId,
+                examTitle,
+                question_count,
+                examCodeId: null, // tạo mới
               })
             }
           >
-            <Text className="text-2xl text-white">＋</Text>
+            <Text className="text-3xl text-white">＋</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* List */}
-      <View className="flex-1 px-4 pt-4 bg-slate-100">
-        <FlatList
-          data={codes}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={{ paddingBottom: 40 }}
-        />
-      </View>
-
-      {/* 3 nút dưới */}
-      <View className="flex-row justify-between px-8 py-3">
-        <Text className="text-blue-500">Chia sẻ</Text>
-        <Text className="text-blue-500">Quét mã QR</Text>
-        <Text className="text-blue-500">Ảnh QR</Text>
+      {/* Content */}
+      <View className="flex-1 px-6 pt-6">
+        {loading ? (
+          <ActivityIndicator size="large" color="#6366f1" />
+        ) : codes.length === 0 ? (
+          <View className="flex-1 justify-center items-center">
+            <Text className="text-xl text-slate-600 text-center">
+              Chưa có mã đề nào
+            </Text>
+            <Text className="text-slate-500 text-center mt-2">
+              Nhấn + để tạo mã đề mới
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={codes}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+          />
+        )}
       </View>
     </SafeAreaView>
   );

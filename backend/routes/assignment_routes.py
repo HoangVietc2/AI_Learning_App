@@ -24,7 +24,7 @@ def create_assignment():
     title = data.get("title")
     max_score = data.get("max_score")
     question_count = data.get("question_count")
-
+    subject_name = data.get("subject_name")
     if not class_id or not title or not max_score or not question_count:
         return jsonify({"message": "Thiếu dữ liệu (class_id, title, max_score, question_count)"}), 400
 
@@ -44,7 +44,8 @@ def create_assignment():
         teacher_id=teacher_id,
         title=title,
         max_score=max_score,
-        question_count=question_count
+        question_count=question_count,
+        subject_name=subject_name
     )
 
     db.session.add(new_assign)
@@ -56,6 +57,7 @@ def create_assignment():
             "id": new_assign.id,
             "class_id": new_assign.class_id,
             "title": new_assign.title,
+            "subject_name": new_assign.subject_name,
             "max_score": new_assign.max_score,
             "question_count": new_assign.question_count,
             "created_at": new_assign.created_at.isoformat()
@@ -82,12 +84,15 @@ def get_assignments_by_class(class_id):
         .all()
     )
 
-    result = [{
-        "id": a.id,
-        "title": a.title,
-        "max_score": a.max_score,
-        "question_count": a.question_count,
-        "created_at": a.created_at.isoformat()
-    } for a in assigns]
+    result = []
+    for a in assigns:
+        result.append({
+            "id": a.id,
+            "title": a.title,
+            "subject_name": a.subject_name or "Chưa xác định",  # ← THÊM MÔN HỌC
+            "max_score": a.max_score,
+            "question_count": a.question_count,
+            "created_at": a.created_at.isoformat()
+        })
 
     return jsonify(result), 200

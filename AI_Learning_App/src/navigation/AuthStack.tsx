@@ -15,7 +15,7 @@ const AuthStack = () => {
     // @ts-ignore
     <Stack.Navigator
       screenOptions={{ headerShown: false }}
-      initialRouteName="Start"
+      initialRouteName="Login"
     >
       <Stack.Screen name="Start" component={StartScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />

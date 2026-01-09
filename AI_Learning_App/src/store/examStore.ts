@@ -1,4 +1,6 @@
 // src/store/examStore.ts
+import api from "../api/client"; // 👈 Import api client có retry + timeout
+
 export type AnswerOption = "A" | "B" | "C" | "D";
 
 export type ExamAnswer = {
@@ -10,7 +12,6 @@ export type ExamAnswer = {
 let exams: ExamAnswer[] = [];
 
 export const getExams = (): ExamAnswer[] => exams;
-
 export const upsertExam = (exam: ExamAnswer) => {
   const idx = exams.findIndex((e) => e.id === exam.id);
   if (idx === -1) {
@@ -18,6 +19,9 @@ export const upsertExam = (exam: ExamAnswer) => {
   } else {
     exams[idx] = exam;
   }
+  
+  console.log(exams);
+
 };
 
 export const findExamById = (id: string): ExamAnswer | undefined =>
